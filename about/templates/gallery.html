@@ -1,19 +1,19 @@
 {% extends 'base.html' %}
 {% load static %}
-{% load i18n %}
+{% load i18n about_extras %}
 
-{% block title %}{{ page.gallery_title }} — IT COLLEGE{% endblock %}
+{% block title %}{{ page|tr:"gallery_title" }} — IT COLLEGE{% endblock %}
 
 {% block content %}
 <div class="about-page">
   <header class="page-header" style="text-align:left">
     <div class="container" style="padding:0 24px">
-      <h1>{{ page.gallery_title }}</h1>
-      {% if page.gallery_subtitle %}<p style="max-width:620px">{{ page.gallery_subtitle }}</p>{% endif %}
+      <h1>{{ page|tr:"gallery_title" }}</h1>
+      {% with sub=page|tr:"gallery_subtitle" %}{% if sub %}<p style="max-width:620px">{{ sub }}</p>{% endif %}{% endwith %}
       <div class="breadcrumb">
         <a href="{% url 'home-url' %}">{% trans "Главная" %}</a><span>/</span>
-        <a href="{% url 'about-url' %}">{{ page.hero_title }}</a><span>/</span>
-        <span>{{ page.gallery_title }}</span>
+        <a href="{% url 'about-url' %}">{{ page|tr:"hero_title" }}</a><span>/</span>
+        <span>{{ page|tr:"gallery_title" }}</span>
       </div>
     </div>
   </header>
