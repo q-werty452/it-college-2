@@ -1,4 +1,4 @@
-{% load i18n about_extras %}
+{% load i18n %}
 <style>
   /* ===== Мозаичная сетка галереи ===== */
   .gallery-grid {
@@ -61,12 +61,11 @@
 
 <div class="gallery-grid">
   {% for img in gallery_images %}
-    {% with cap=img|tr:'title' %}
-    <button type="button" class="g-item {{ img.css_class }}" data-full="{{ img.image.url }}" data-caption="{{ cap }}">
-      <img src="{{ img.image.url }}" alt="{{ cap|default:'IT COLLEGE' }}" loading="lazy">
-      {% if cap %}<span class="g-cap">{{ cap }}</span>{% endif %}
+    {# css_class (normal / wide / tall / big) выставляет views.decorate() #}
+    <button type="button" class="g-item {{ img.css_class }}" data-full="{{ img.image.url }}" data-caption="{{ img.title }}">
+      <img src="{{ img.image.url }}" alt="{{ img.title|default:'IT COLLEGE' }}" loading="lazy">
+      {% if img.title %}<span class="g-cap">{{ img.title }}</span>{% endif %}
     </button>
-    {% endwith %}
   {% endfor %}
 </div>
 

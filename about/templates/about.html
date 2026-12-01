@@ -3,7 +3,7 @@
 {% load i18n %}
 {% load about_extras %}
 
-{% block title %}{{ page|tr:"hero_title" }} — IT COLLEGE{% endblock %}
+{% block title %}{{ page.hero_title }} — IT COLLEGE{% endblock %}
 
 {% block content %}
 
@@ -264,10 +264,10 @@
   <!-- ===================== ШАПКА СТРАНИЦЫ ===================== -->
   <header class="page-header">
     <div class="container">
-      <h1>{{ page|tr:"hero_title" }}</h1>
-      <p>{{ page|tr:"hero_subtitle" }}</p>
+      <h1>{{ page.hero_title }}</h1>
+      <p>{{ page.hero_subtitle }}</p>
       <div class="breadcrumb">
-        <a href="{% url 'home-url' %}">{% trans "Главная" %}</a><span>/</span><span>{{ page|tr:"hero_title" }}</span>
+        <a href="{% url 'home-url' %}">{% trans "Главная" %}</a><span>/</span><span>{{ page.hero_title }}</span>
       </div>
     </div>
   </header>
@@ -277,15 +277,15 @@
     <div class="container">
       <div class="about-grid">
         <div class="reveal-left">
-          <span class="tag">{{ page|tr:"about_tag" }}</span>
-          <h2 class="section-title" style="text-align:left">{{ page|tr:"about_title" }}</h2>
-          <p class="text-gray">{{ page|tr:"about_text" }}</p>
+          <span class="tag">{{ page.about_tag }}</span>
+          <h2 class="section-title" style="text-align:left">{{ page.about_title }}</h2>
+          <p class="text-gray">{{ page.about_text }}</p>
 
           <div class="about-list">
             {% for f in features %}
             <div class="about-list-item">
               <div class="about-list-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{{ f.icon|svg_icon }}</svg></div>
-              <div class="about-list-text"><h4>{{ f|tr:"title" }}</h4><p>{{ f|tr:"text" }}</p></div>
+              <div class="about-list-text"><h4>{{ f.title }}</h4><p>{{ f.text }}</p></div>
             </div>
             {% endfor %}
           </div>
@@ -295,13 +295,13 @@
           <div class="about-card">
             <div class="about-card-badge">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              {{ page|tr:"badge_text" }}
+              {{ page.badge_text }}
             </div>
-            <h3>{{ page|tr:"card_title" }}</h3>
-            <p>{{ page|tr:"card_text" }}</p>
+            <h3>{{ page.card_title }}</h3>
+            <p>{{ page.card_text }}</p>
             <div class="about-card-stats">
               {% for s in card_stats %}
-              <div class="about-card-stat"><strong>{{ s.number }}</strong><span>{{ s|tr:"label" }}</span></div>
+              <div class="about-card-stat"><strong>{{ s.number }}</strong><span>{{ s.label }}</span></div>
               {% endfor %}
             </div>
           </div>
@@ -319,7 +319,7 @@
         <div class="stat-modern-item reveal{% if forloop.counter0 %} delay-{{ forloop.counter0|add:0 }}{% endif %}">
           <div class="stat-modern-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{{ c.icon|svg_icon }}</svg></div>
           <div class="stat-modern-number" data-count="{{ c.value }}" data-suffix="{{ c.suffix }}">0</div>
-          <div class="stat-modern-label">{{ c|tr:"label" }}</div>
+          <div class="stat-modern-label">{{ c.label }}</div>
         </div>
         {% endfor %}
       </div>
@@ -332,16 +332,16 @@
   <section class="section section-muted" id="mission">
     <div class="container">
       <div class="section-header reveal">
-        <span class="tag">{{ page|tr:"values_tag" }}</span>
-        <h2 class="section-title">{{ page|tr:"values_title" }}</h2>
-        {% with sub=page|tr:"values_subtitle" %}{% if sub %}<p class="section-subtitle">{{ sub }}</p>{% endif %}{% endwith %}
+        <span class="tag">{{ page.values_tag }}</span>
+        <h2 class="section-title">{{ page.values_title }}</h2>
+        {% if page.values_subtitle %}<p class="section-subtitle">{{ page.values_subtitle }}</p>{% endif %}
       </div>
       <div class="values-grid">
         {% for v in values %}
         <div class="value-card reveal{% if forloop.counter0|divisibleby:3 %}{% elif forloop.counter0|add:'-1'|divisibleby:3 %} delay-1{% else %} delay-2{% endif %}">
           <div class="value-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{{ v.icon|svg_icon }}</svg></div>
-          <h3>{{ v|tr:"title" }}</h3>
-          <p>{{ v|tr:"text" }}</p>
+          <h3>{{ v.title }}</h3>
+          <p>{{ v.text }}</p>
         </div>
         {% endfor %}
       </div>
@@ -354,13 +354,13 @@
   <section class="section" id="history">
     <div class="container">
       <div class="section-header reveal">
-        <span class="tag">{{ page|tr:"history_tag" }}</span>
-        <h2 class="section-title">{{ page|tr:"history_title" }}</h2>
-        {% with sub=page|tr:"history_subtitle" %}{% if sub %}<p class="section-subtitle">{{ sub }}</p>{% endif %}{% endwith %}
+        <span class="tag">{{ page.history_tag }}</span>
+        <h2 class="section-title">{{ page.history_title }}</h2>
+        {% if page.history_subtitle %}<p class="section-subtitle">{{ page.history_subtitle }}</p>{% endif %}
       </div>
       <div class="timeline">
         {% for m in milestones %}
-        <div class="tl-item reveal"><div class="tl-dot">{{ m.year }}</div><div class="tl-card"><h4>{{ m|tr:"title" }}</h4><p>{{ m|tr:"text" }}</p></div></div>
+        <div class="tl-item reveal"><div class="tl-dot">{{ m.year }}</div><div class="tl-card"><h4>{{ m.title }}</h4><p>{{ m.text }}</p></div></div>
         {% endfor %}
       </div>
     </div>
@@ -372,14 +372,14 @@
   <section class="section section-muted">
     <div class="container">
       <div class="section-header reveal">
-        <span class="tag">{{ page|tr:"adv_tag" }}</span>
-        <h2 class="section-title">{{ page|tr:"adv_title" }}</h2>
+        <span class="tag">{{ page.adv_tag }}</span>
+        <h2 class="section-title">{{ page.adv_title }}</h2>
       </div>
       <div class="adv-grid">
         {% for a in advantages %}
         <div class="adv-item reveal{% if forloop.counter0|divisibleby:3 %}{% elif forloop.counter0|add:'-1'|divisibleby:3 %} delay-1{% else %} delay-2{% endif %}">
           <div class="adv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{{ a.icon|svg_icon }}</svg></div>
-          <div><div class="adv-title">{{ a|tr:"title" }}</div><div class="adv-text">{{ a|tr:"text" }}</div></div>
+          <div><div class="adv-title">{{ a.title }}</div><div class="adv-text">{{ a.text }}</div></div>
         </div>
         {% endfor %}
       </div>
@@ -392,9 +392,9 @@
   <section class="section" id="gallery">
     <div class="container">
       <div class="section-header reveal">
-        <span class="tag">{{ page|tr:"gallery_tag" }}</span>
-        <h2 class="section-title">{{ page|tr:"gallery_title" }}</h2>
-        {% with sub=page|tr:"gallery_subtitle" %}{% if sub %}<p class="section-subtitle">{{ sub }}</p>{% endif %}{% endwith %}
+        <span class="tag">{{ page.gallery_tag }}</span>
+        <h2 class="section-title">{{ page.gallery_title }}</h2>
+        {% if page.gallery_subtitle %}<p class="section-subtitle">{{ page.gallery_subtitle }}</p>{% endif %}
       </div>
 
       {% include '_gallery_grid.html' %}
@@ -413,16 +413,16 @@
   <section class="section section-muted" id="team">
     <div class="container">
       <div class="section-header reveal">
-        <span class="tag">{{ page|tr:"team_tag" }}</span>
-        <h2 class="section-title">{{ page|tr:"team_title" }}</h2>
-        {% with sub=page|tr:"team_subtitle" %}{% if sub %}<p class="section-subtitle">{{ sub }}</p>{% endif %}{% endwith %}
+        <span class="tag">{{ page.team_tag }}</span>
+        <h2 class="section-title">{{ page.team_title }}</h2>
+        {% if page.team_subtitle %}<p class="section-subtitle">{{ page.team_subtitle }}</p>{% endif %}
       </div>
       <div class="link-cards">
         {% for l in link_cards %}
         <a href="{% url l.url_name %}" class="link-card reveal{% if forloop.counter0 %} delay-{{ forloop.counter0 }}{% endif %}">
           <div class="link-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{{ l.icon|svg_icon }}</svg></div>
-          <h3>{{ l|tr:"title" }}</h3>
-          <p>{{ l|tr:"text" }}</p>
+          <h3>{{ l.title }}</h3>
+          <p>{{ l.text }}</p>
           <span>{% trans "Подробнее" %} →</span>
         </a>
         {% endfor %}
@@ -434,8 +434,8 @@
   <!-- ===================== ПРИЗЫВ К ДЕЙСТВИЮ ===================== -->
   <section class="about-cta">
     <div class="container reveal">
-      <h2>{{ page|tr:"cta_title" }}</h2>
-      <p>{{ page|tr:"cta_text" }}</p>
+      <h2>{{ page.cta_title }}</h2>
+      <p>{{ page.cta_text }}</p>
       <div class="about-cta-btns">
         <a href="{% url 'submit-document-url' %}" class="btn btn-accent btn-lg">{% trans "Поступить" %}</a>
         <a href="{% url 'spec-url' %}" class="btn btn-ghost-light btn-lg">{% trans "Смотреть программы" %}</a>

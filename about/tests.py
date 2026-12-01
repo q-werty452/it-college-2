@@ -26,6 +26,8 @@ class AboutPageTests(TestCase):
     def test_empty_translation_falls_back_to_russian(self):
         from about.models import AboutPage
         page = AboutPage.load()
-        page.hero_title, page.hero_title_en = 'Про колледж', ''
+        # пустой английский перевод у поля со значением по умолчанию («О нас»)
+        # должен показывать русский текст, а не пустую строку
+        page.hero_title_ru, page.hero_title_en = 'Про колледж', ''
         page.save()
         self.assertContains(self.client.get('/en/about/'), '<h1>Про колледж</h1>', html=False)

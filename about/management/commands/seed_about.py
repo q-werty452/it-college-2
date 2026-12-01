@@ -1,3 +1,10 @@
+"""python manage.py seed_about — заполняет страницу «О нас» стартовым контентом.
+
+Запуск безопасен в любой момент:
+- на пустой странице создаёт все блоки сразу на трёх языках;
+- на уже заполненной только дописывает недостающие переводы
+  и ничего не меняет из того, что написано в админке.
+"""
 from django.core.management.base import BaseCommand
 
 from about.models import (
@@ -5,7 +12,7 @@ from about.models import (
     AboutMilestone, AboutAdvantage, AboutLinkCard,
 )
 
-# Для каждого текстового поля: (русский, кыргызский, английский)
+# Тексты страницы: {поле AboutPage: (русский, кыргызский, английский)}
 PAGE = {
     "hero_title": ("О нас", "Биз жөнүндө", "About Us"),
     "hero_subtitle": (
@@ -81,7 +88,8 @@ PAGE = {
     ),
 }
 
-# Каждая строка: простые поля (dict) + переводимые поля {имя: (ru, ky, en)}
+# Списки страницы. В каждой строке обычные поля (icon, number, url_name...)
+# и переводимые поля в виде кортежа (русский, кыргызский, английский).
 FEATURES = [
     dict(icon="code",
          title=("Практика с первого курса", "Биринчи курстан практика", "Hands-on practice from year one"),
@@ -223,15 +231,27 @@ LINK_CARDS = [
 
 
 def fill_translations(obj, texts):
-    """Дописывает пустые кырг/англ поля. Уже заполненное в админке не трогает."""
+    """Дописывает недостающие переводы в колонки modeltranslation (поле_ru / _ky / _en).
+
+    texts: {"title": ("рус", "кырг", "англ"), ...}
+    Текст, уже написанный в админке, не трогаем. Перевод считаем недостающим,
+    если он пустой или совпадает с русским: AboutPage.load() при создании
+    кладёт русское значение по умолчанию во все три языка.
+    Возвращает True, если что-то изменилось и запись нужно сохранить.
+    """
     changed = False
-    for name, (_ru, ky, en) in texts.items():
-        if not getattr(obj, f"{name}_ky"):
-            setattr(obj, f"{name}_ky", ky)
+    for name, (ru, ky, en) in texts.items():
+        ru_field = f"{name}_ru"
+        if not getattr(obj, ru_field):
+            setattr(obj, ru_field, ru)
             changed = True
-        if not getattr(obj, f"{name}_en"):
-            setattr(obj, f"{name}_en", en)
-            changed = True
+        ru_now = getattr(obj, ru_field)
+        for lang, new in (("ky", ky), ("en", en)):
+            field = f"{name}_{lang}"
+            current = getattr(obj, field)
+            if (not current or current == ru_now) and current != new:
+                setattr(obj, field, new)
+                changed = True
     return changed
 
 
@@ -244,6 +264,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         page = AboutPage.load()
         created = updated = 0
+        # Первый запуск = списков ещё нет. Только тогда создаём новые записи.
         first_run = not (page.features.exists() or page.values.exists())
 
         if fill_translations(page, PAGE):
@@ -251,18 +272,22 @@ class Command(BaseCommand):
             updated += 1
 
         def sync(model, rows, key):
-            """key — русское поле, по которому находим уже существующую запись."""
+            """Создаёт или дополняет записи одного списка.
+
+            key — поле, по русскому тексту которого ищем уже существующую запись
+            (например, "title": пункт «Наша миссия» найдётся по title_ru).
+            """
             nonlocal created, updated
-            existing = {getattr(o, key): o for o in model.objects.filter(page=page)}
+            existing = {getattr(o, f"{key}_ru"): o for o in model.objects.filter(page=page)}
             for order, row in enumerate(rows):
+                # row: обычные поля (icon, number, ...) + переводимые {поле: (ru, ky, en)}
                 plain = {k: v for k, v in row.items() if not isinstance(v, tuple)}
                 texts = {k: v for k, v in row.items() if isinstance(v, tuple)}
                 obj = existing.get(texts[key][0])
                 if obj is None:
                     if not first_run:
                         continue  # страница уже ведётся в админке — удалённое не воскрешаем
-                    obj = model(page=page, order=order, **plain,
-                                **{k: v[0] for k, v in texts.items()})
+                    obj = model(page=page, order=order, **plain)
                     fill_translations(obj, texts)
                     obj.save()
                     created += 1
