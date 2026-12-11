@@ -1,10 +1,22 @@
+"""Модели страницы «О нас» и галереи колледжа.
+
+Переводы. Тексты переводит django-modeltranslation (список полей — в
+about/translation.py). Для каждого такого поля в базе есть ещё три колонки:
+title_ru, title_ky, title_en. В коде и шаблонах пишем просто obj.title —
+библиотека сама вернёт текст на языке сайта, а если перевода нет — русский.
+"""
 from django.db import models
 
 from .icons import ICON_CHOICES
 
 
 class AboutPage(models.Model):
-    """Единственная запись: все тексты и заголовки страницы «О нас»."""
+    """Все заголовки и тексты страницы «О нас».
+
+    Запись всегда одна (pk=1): её создаёт AboutPage.load(), удалить нельзя.
+    Значения по умолчанию — русский текст, чтобы страница не была пустой
+    сразу после установки.
+    """
 
     # --- Шапка страницы ---
     hero_title = models.CharField("Заголовок страницы", max_length=120, default="О нас")
@@ -21,7 +33,7 @@ class AboutPage(models.Model):
         default="IT COLLEGE готовит специалистов среднего звена в сфере информационных технологий. Мы выстраиваем обучение вокруг реальных проектов, современных инструментов и тесной связи с работодателями — чтобы выпускник приходил на первое собеседование с готовым портфолио.",
     )
 
-    # --- Карточка справа ---
+    # --- Карточка справа от блока «О колледже» ---
     badge_text = models.CharField("Бейдж на карточке", max_length=120, default="Диплом государственного образца")
     card_title = models.CharField("Заголовок карточки", max_length=120, default="IT COLLEGE")
     card_text = models.TextField(
@@ -66,7 +78,7 @@ class AboutPage(models.Model):
         default="Познакомьтесь с теми, кто отвечает за качество обучения, и с нашими выпускниками.",
     )
 
-    # --- Призыв к действию ---
+    # --- Призыв к действию внизу страницы ---
     cta_title = models.CharField("CTA: заголовок", max_length=200, default="Готовы стать частью IT COLLEGE?")
     cta_text = models.TextField(
         "CTA: текст",
@@ -81,19 +93,22 @@ class AboutPage(models.Model):
         return "Страница «О нас»"
 
     def save(self, *args, **kwargs):
-        self.pk = 1  # всегда одна запись
+        self.pk = 1  # запись всегда одна
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
-        pass  # удалять нельзя
+        pass  # удалять страницу нельзя
 
     @classmethod
     def load(cls):
+        """Возвращает страницу, при первом обращении создаёт её."""
         obj, _ = cls.objects.get_or_create(pk=1)
         return obj
 
 
 class OrderedItem(models.Model):
+    """Общая основа для элементов списков: поле «Порядок» и сортировка по нему."""
+
     order = models.PositiveIntegerField("Порядок", default=0)
 
     class Meta:
@@ -102,7 +117,7 @@ class OrderedItem(models.Model):
 
 
 class AboutFeature(OrderedItem):
-    """Пункты списка в блоке «О колледже»."""
+    """Пункт списка в блоке «О колледже» (иконка + заголовок + текст)."""
     page = models.ForeignKey(AboutPage, on_delete=models.CASCADE, related_name="features")
     icon = models.CharField("Иконка", max_length=30, choices=ICON_CHOICES, default="code")
     title = models.CharField("Заголовок", max_length=150)
@@ -117,7 +132,7 @@ class AboutFeature(OrderedItem):
 
 
 class AboutCardStat(OrderedItem):
-    """Мини-цифры в карточке справа (2023 / 1500+ / ...)."""
+    """Маленькая цифра в карточке справа (2023 / 1500+ / ...)."""
     page = models.ForeignKey(AboutPage, on_delete=models.CASCADE, related_name="card_stats")
     number = models.CharField("Число", max_length=30, help_text="Например: 2023 или 1500+")
     label = models.CharField("Подпись", max_length=100)
@@ -131,7 +146,7 @@ class AboutCardStat(OrderedItem):
 
 
 class AboutCounter(OrderedItem):
-    """Анимированные счётчики статистики."""
+    """Счётчик статистики: на сайте число «докручивается» от 0 до value."""
     page = models.ForeignKey(AboutPage, on_delete=models.CASCADE, related_name="counters")
     icon = models.CharField("Иконка", max_length=30, choices=ICON_CHOICES, default="graduation")
     value = models.PositiveIntegerField("Значение")
@@ -147,7 +162,7 @@ class AboutCounter(OrderedItem):
 
 
 class AboutValue(OrderedItem):
-    """Карточки «Миссия и ценности»."""
+    """Карточка в блоке «Миссия и ценности»."""
     page = models.ForeignKey(AboutPage, on_delete=models.CASCADE, related_name="values")
     icon = models.CharField("Иконка", max_length=30, choices=ICON_CHOICES, default="star")
     title = models.CharField("Заголовок", max_length=120)
@@ -162,7 +177,7 @@ class AboutValue(OrderedItem):
 
 
 class AboutMilestone(OrderedItem):
-    """Этапы истории."""
+    """Этап на линии времени в блоке «История»."""
     page = models.ForeignKey(AboutPage, on_delete=models.CASCADE, related_name="milestones")
     year = models.CharField("Год", max_length=10)
     title = models.CharField("Заголовок", max_length=150)
@@ -177,7 +192,7 @@ class AboutMilestone(OrderedItem):
 
 
 class AboutAdvantage(OrderedItem):
-    """Преимущества."""
+    """Пункт в блоке «Почему выбирают IT COLLEGE»."""
     page = models.ForeignKey(AboutPage, on_delete=models.CASCADE, related_name="advantages")
     icon = models.CharField("Иконка", max_length=30, choices=ICON_CHOICES, default="check")
     title = models.CharField("Заголовок", max_length=120)
@@ -192,7 +207,9 @@ class AboutAdvantage(OrderedItem):
 
 
 class AboutLinkCard(OrderedItem):
-    """Карточки-ссылки в блоке «Команда»."""
+    """Карточка-ссылка в блоке «Команда»: ведёт на другую страницу сайта."""
+
+    # Имена URL-маршрутов проекта, на которые может вести карточка
     URL_CHOICES = [
         ("director-url", "Директор"),
         ("sotrudniki-url", "Сотрудники"),
@@ -217,7 +234,9 @@ class AboutLinkCard(OrderedItem):
 
 
 class GalleryImage(models.Model):
-    """Фото галереи. Размер плитки выбирается в админке."""
+    """Фото галереи. Размер плитки в сетке выбирается в админке."""
+
+    # "auto" — размер подбирает views.decorate() по шаблону AUTO_PATTERN
     SIZE_CHOICES = [
         ("auto", "Авто (по шаблону)"),
         ("normal", "Обычная (1×1)"),

@@ -1,7 +1,15 @@
+"""Админка страницы «О нас» и галереи.
+
+TranslationAdmin и TranslationStackedInline из django-modeltranslation сами
+показывают у каждого переводимого поля три версии: [ru], [en], [ky].
+Русская версия обязательна, остальные можно оставить пустыми — тогда на
+сайте будет русский текст.
+"""
 from django.contrib import admin
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.html import format_html
+from modeltranslation.admin import TranslationAdmin, TranslationStackedInline
 
 from .models import (
     AboutPage, AboutFeature, AboutCardStat, AboutCounter, AboutValue,
@@ -9,7 +17,10 @@ from .models import (
 )
 
 
-class BaseInline(admin.TabularInline):
+# ---------- Списки внутри страницы «О нас» ----------
+
+class BaseInline(TranslationStackedInline):
+    """Каждый элемент списка — отдельная карточка с полями на трёх языках."""
     extra = 0
     ordering = ("order",)
 
@@ -49,9 +60,15 @@ class LinkCardInline(BaseInline):
     verbose_name_plural = "Карточки-ссылки (Команда)"
 
 
+# ---------- Сама страница «О нас» ----------
+
 @admin.register(AboutPage)
-class AboutPageAdmin(admin.ModelAdmin):
-    """Одна страница редактирования: тексты + все списки через inline."""
+class AboutPageAdmin(TranslationAdmin):
+    """Всё на одной странице: тексты по блокам + списки через inline.
+
+    В fieldsets указаны исходные имена полей (hero_title и т. д.) —
+    modeltranslation сам заменит их на hero_title_ru / _en / _ky.
+    """
 
     fieldsets = (
         ("Шапка страницы", {"fields": ("hero_title", "hero_subtitle")}),
@@ -69,6 +86,7 @@ class AboutPageAdmin(admin.ModelAdmin):
         MilestoneInline, AdvantageInline, LinkCardInline,
     ]
 
+    # Страница одна: создавать вторую и удалять нельзя
     def has_add_permission(self, request):
         return not AboutPage.objects.exists()
 
@@ -76,22 +94,26 @@ class AboutPageAdmin(admin.ModelAdmin):
         return False
 
     def changelist_view(self, request, extra_context=None):
+        """Вместо списка из одной записи сразу открываем её редактирование."""
         obj = AboutPage.load()
         return redirect(reverse("admin:about_aboutpage_change", args=[obj.pk]))
 
 
+# ---------- Галерея ----------
+
 @admin.register(GalleryImage)
-class GalleryImageAdmin(admin.ModelAdmin):
+class GalleryImageAdmin(TranslationAdmin):
     list_display = ("preview", "title", "size", "order", "is_active", "created_at")
     list_display_links = ("preview", "title")
-    list_editable = ("size", "order", "is_active")
+    list_editable = ("size", "order", "is_active")  # можно менять прямо в списке
     list_filter = ("is_active", "size")
-    search_fields = ("title",)
+    search_fields = ("title_ru", "title_ky", "title_en")
     readonly_fields = ("preview_large",)
     fields = ("image", "preview_large", "title", "size", "order", "is_active")
 
     @admin.display(description="Фото")
     def preview(self, obj):
+        """Маленькая картинка в списке фото."""
         if obj.image:
             return format_html(
                 '<img src="{}" style="height:56px;width:80px;object-fit:cover;border-radius:6px">',
@@ -101,6 +123,7 @@ class GalleryImageAdmin(admin.ModelAdmin):
 
     @admin.display(description="Предпросмотр")
     def preview_large(self, obj):
+        """Крупная картинка на странице редактирования фото."""
         if obj.pk and obj.image:
             return format_html('<img src="{}" style="max-height:240px;border-radius:10px">', obj.image.url)
         return "—"
