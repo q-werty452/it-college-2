@@ -1,0 +1,39 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: about\n"
+"Language: ky\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Главная"
+msgstr "Башкы бет"
+
+msgid "Смотреть всю галерею"
+msgstr "Бүт галереяны көрүү"
+
+msgid "Подробнее"
+msgstr "Кененирээк"
+
+msgid "Поступить"
+msgstr "Тапшыруу"
+
+msgid "Смотреть программы"
+msgstr "Программаларды көрүү"
+
+msgid "День открытых дверей"
+msgstr "Ачык эшиктер күнү"
+
+msgid "Фотографий пока нет."
+msgstr "Азырынча сүрөттөр жок."
+
+msgid "Закрыть"
+msgstr "Жабуу"
+
+msgid "Назад"
+msgstr "Артка"
+
+msgid "Вперёд"
+msgstr "Алдыга"

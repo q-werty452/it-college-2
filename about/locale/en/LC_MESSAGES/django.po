@@ -1,0 +1,39 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: about\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Главная"
+msgstr "Home"
+
+msgid "Смотреть всю галерею"
+msgstr "View the full gallery"
+
+msgid "Подробнее"
+msgstr "Learn more"
+
+msgid "Поступить"
+msgstr "Apply"
+
+msgid "Смотреть программы"
+msgstr "View programs"
+
+msgid "День открытых дверей"
+msgstr "Open Day"
+
+msgid "Фотографий пока нет."
+msgstr "No photos yet."
+
+msgid "Закрыть"
+msgstr "Close"
+
+msgid "Назад"
+msgstr "Back"
+
+msgid "Вперёд"
+msgstr "Next"
